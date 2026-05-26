@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>설명문 AI 촉진자와 함께 설명문 첫 단추 끼우기</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:#f7f8fc;color:#1a1a2e;min-height:100vh}
+.hdr{background:#1a1a2e;color:#fff;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#378ADD,#7F77DD,#1D9E75,#D4537E) 1}
+.ht{font-size:0.86rem;font-weight:600;line-height:1.45}
+.hs{font-size:0.57rem;color:#9999bb;margin-top:2px}
+.hb{background:linear-gradient(135deg,#378ADD,#7F77DD);color:#fff;font-size:0.59rem;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0;margin-left:8px}
+.sbar{background:#fff;border-bottom:1px solid #e5e5ea;padding:8px;display:flex;justify-content:center;gap:0;overflow-x:auto}
+.sw{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sdot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:600;color:#fff;flex-shrink:0;transition:all .3s}
+.sl{width:18px;height:1.5px;margin:0 2px;margin-bottom:10px;border-radius:1px;flex-shrink:0;background:#e5e5ea}
+.slbl{font-size:0.48rem;font-weight:500;white-space:nowrap;color:#8e8e93}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 50px}
+.card{background:#fff;border-radius:14px;border:1px solid #e5e5ea;padding:16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ca{border-width:1.5px}
+.sh{display:flex;align-items:flex-start;gap:9px;margin-bottom:13px}
+.sn{width:30px;height:30px;border-radius:9px;color:#fff;font-size:0.82rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stit{font-size:0.92rem;font-weight:600}
+.sdsc{font-size:0.68rem;color:#636366;margin-top:2px}
+input,textarea{border:1px solid #d1d1d6;border-radius:9px;padding:8px 12px;font-family:inherit;font-size:0.84rem;outline:none;background:#f9f9f9;color:#1a1a2e;width:100%;transition:border-color .2s}
+input:focus,textarea:focus{border-color:#378ADD;box-shadow:0 0 0 3px rgba(55,138,221,.15);background:#fff}
+.btn{border:1px solid #d1d1d6;border-radius:9px;padding:8px 16px;font-family:inherit;font-size:0.82rem;font-weight:500;cursor:pointer;background:#fff;color:#1a1a2e;transition:all .2s}
+.btn:hover{background:#f2f2f7}
+.btp{color:#fff!important;border:none!important}
+.bf{width:100%;margin-top:11px;padding:11px;text-align:center;display:block}
+.bf:disabled{opacity:.4;pointer-events:none;cursor:default}
+.dv{height:1px;background:#e5e5ea;margin:12px 0}
+.ib{border-radius:0 9px 9px 0;padding:10px 13px;border-left:3px solid;margin-top:10px;font-size:0.75rem;line-height:1.7;color:#636366}
+.tag{display:inline-block;font-size:0.65rem;padding:2px 7px;border-radius:20px;font-weight:600;color:#fff;margin:2px 2px 2px 0}
+.mbox{background:#f5f5ff;border-radius:14px;border:1px solid #d4d0f5;padding:12px;margin-bottom:12px}
+.mhd{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.mav{width:27px;height:27px;border-radius:50%;background:#534AB7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.82rem;flex-shrink:0}
+.mnm{font-size:0.72rem;font-weight:600;color:#534AB7}
+.msb{font-size:0.58rem;color:#8e8e93}
+.chat{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+.bai{background:#fff;border:1px solid #e0e0f5;border-radius:11px 11px 11px 3px;padding:9px 12px;font-size:0.81rem;line-height:1.65;color:#1a1a2e;max-width:93%;align-self:flex-start}
+.bme{background:#534AB7;border-radius:11px 11px 3px 11px;padding:9px 12px;font-size:0.81rem;line-height:1.6;color:#fff;max-width:90%;align-self:flex-end}
+.breflect{background:#E1F5EE;border:1px solid #5DCAA5;border-radius:11px;padding:10px 13px;font-size:0.8rem;line-height:1.7;color:#04342C;max-width:95%;align-self:flex-start}
+.mopts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mopt{border:1px solid #AFA9EC;border-radius:20px;padding:6px 13px;font-size:0.75rem;cursor:pointer;background:#fff;color:#534AB7;font-family:inherit;font-weight:500;transition:all .2s}
+.mopt:hover{background:#EEEDFE}
+.minrow{display:flex;gap:6px}
+.minp{flex:1;border:1px solid #d1d1d6;border-radius:9px;padding:8px 11px;font-family:inherit;font-size:0.81rem;background:#fff;outline:none;color:#1a1a2e}
+.minp:focus{border-color:#534AB7;box-shadow:0 0 0 3px rgba(83,74,183,.12)}
+.msend{background:#534AB7;color:#fff;border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-size:0.76rem;cursor:pointer;white-space:nowrap;font-weight:600}
+.ex-cards{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.ex-card{border:1px solid #e5e5ea;border-radius:10px;padding:10px 13px;cursor:pointer;transition:all .2s;background:#f9f9f9}
+.ex-card:hover{border-color:#534AB7;background:#EEEDFE}
+.ex-type{font-size:0.62rem;font-weight:600;color:#534AB7;margin-bottom:3px}
+.ex-txt{font-size:0.83rem;color:#1a1a2e;line-height:1.65}
+.draft-box{border:1.5px solid #5DCAA5;border-radius:12px;overflow:hidden;margin-top:10px}
+.draft-head{background:#E1F5EE;padding:8px 13px;font-size:0.72rem;font-weight:600;color:#085041;display:flex;align-items:center;gap:6px}
+.draft-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.draft-row{display:flex;flex-direction:column;gap:3px}
+.draft-label{font-size:0.65rem;font-weight:600;color:#8e8e93}
+.draft-val{font-size:0.83rem;line-height:1.65;padding:7px 10px;border-radius:8px}
+.draft-val.filled{color:#085041;font-weight:500;background:#f0faf5;border:1px solid #b2e4d0}
+.draft-val.empty{color:#8e8e93;font-style:italic;background:#f9f9f9;border:1px solid #e5e5ea}
+.method-card{border:1px solid #e5e5ea;border-radius:10px;overflow:hidden;margin-bottom:7px;transition:all .2s}
+.method-head{padding:10px 13px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.method-icon{font-size:1.1rem;flex-shrink:0}
+.method-name{font-weight:600;font-size:0.84rem}
+.method-desc{font-size:0.67rem;color:#8e8e93;margin-left:auto}
+.method-markers{padding:0 13px 11px;background:#fafafe}
+.marker-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.marker-tag{font-size:0.67rem;font-weight:600;padding:3px 9px;border-radius:20px;color:#fff;white-space:nowrap;flex-shrink:0}
+.method-ex-line{font-size:0.73rem;color:#636366;font-style:italic;line-height:1.6;margin-top:6px;padding-top:6px;border-top:1px solid #e5e5ea}
+.obox{background:#1a1a2e;border-radius:12px;padding:16px;position:relative;min-height:100px}
+.oline{display:block;line-height:1.9;font-size:0.82rem}
+@media(max-width:480px){.tgrid{grid-template-columns:repeat(2,1fr)!important}.mgrid{grid-template-columns:repeat(2,1fr)!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="ht">✍️ 설명문 AI 촉진자와 함께<br>설명문 첫 단추 끼우기</div>
+      <div class="hs">중학교 2학년 · 모둠 활동용</div>
+    </div>
+    <span class="hb">2학년</span>
+  </div>
+  <div class="sbar" id="sbar"></div>
+  <div class="wrap" id="main"></div>
+</div>
+
+<script>
+const TOPICS=["인공지능(AI)","공룡","게임","MBTI","반려동물","편의점 음식","왕과 사는 남자(단종·계유정난)","K-팝","환경오염","축구","웹툰","자전거"];
+const TARGETS=[
+  {id:"friend",label:"또래 친구",icon:"👫",desc:"비슷한 나이의 친구에게",tone:"한다체·친근"},
+  {id:"sibling",label:"동생",icon:"🧒",desc:"나보다 어린 동생에게",tone:"한다체·쉽게"},
+  {id:"stranger",label:"처음 만난 사람",icon:"🙋",desc:"이 주제를 전혀 모르는 사람에게",tone:"한다체·차근차근"},
+  {id:"parents",label:"부모님",icon:"👨‍👩‍👧",desc:"어른인 부모님에게",tone:"한다체·명확하게"},
+];
+const METHODS=[
+  {id:"definition",icon:"📖",name:"정의",desc:"뜻을 밝힘",color:"#378ADD",
+   markers:["~란 ~을 말한다.","~이란 ~이다.","~을/를 ~(이)라고 한다."],
+   ex:"MBTI란 사람의 성격을 16가지 유형으로 분류하는 심리 검사를 말한다."},
+  {id:"example",icon:"🎯",name:"예시",desc:"사례를 제시",color:"#1D9E75",
+   markers:["예를 들어 ~","대표적인 예로 ~","~의 경우, ~"],
+   ex:"예를 들어 ENFP는 창의적이고 활발한 성격으로 알려져 있다."},
+  {id:"comparison",icon:"⚖️",name:"비교",desc:"공통점 서술",color:"#D85A30",
+   markers:["~와 마찬가지로 ~","~처럼 ~도 ~","~와 공통적으로 ~"],
+   ex:"MBTI와 혈액형 성격론은 마찬가지로 성격을 유형으로 나눈다는 공통점이 있다."},
+  {id:"contrast",icon:"🔀",name:"대조",desc:"차이점 서술",color:"#7F77DD",
+   markers:["~와 달리 ~","반면에 ~","~이지만, ~은 ~"],
+   ex:"혈액형 성격론이 4가지 유형인 데 반해, MBTI는 16가지 유형으로 나뉜다."},
+  {id:"analysis",icon:"🔬",name:"분석",desc:"요소로 나눔",color:"#D4537E",
+   markers:["~은 크게 ~으로 이루어진다.","~의 구성 요소는 ~","~을 구성하는 것은 ~"],
+   ex:"MBTI는 크게 에너지 방향, 인식 방법, 판단 기준, 생활 방식의 네 요소로 이루어진다."},
+  {id:"distinction",icon:"🏷️",name:"구분",desc:"기준에 따라",color:"#BA7517",
+   markers:["~을 기준으로 ~로 나눌 수 있다.","~에 따라 ~로 구분된다.","~을 나누면 ~"],
+   ex:"MBTI는 내향·외향을 기준으로 크게 두 가지로 나눌 수 있다."},
+  {id:"classification",icon:"🗂️",name:"분류",desc:"종류별 묶음",color:"#185FA5",
+   markers:["~의 종류에는 ~이 있다.","~은 ~으로 분류된다.","~을 묶으면 ~"],
+   ex:"MBTI의 16가지 유형은 분석가형, 외교관형, 관리자형, 탐험가형으로 분류된다."},
+  {id:"causation",icon:"🔗",name:"인과",desc:"원인과 결과",color:"#A32D2D",
+   markers:["~ 때문에 ~","~의 결과로 ~","~으로 인해 ~","왜냐하면 ~이기 때문이다."],
+   ex:"청소년들이 MBTI에 열광하는 것은 자기 이해와 소속감에 대한 욕구 때문이다."},
+];
+const SC=["#378ADD","#7F77DD","#1D9E75","#D4537E","#D85A30","#534AB7"];
+const SL=["주제","설명대상","처음구성","설명방법","처음완성","모둠토론"];
+const MC=["#378ADD","#D85A30","#1D9E75","#7F77DD","#D4537E","#BA7517"];
+
+const OPENER_DB={
+  "MBTI":{
+    friend:[
+      {type:"질문형",txt:"MBTI, 여러분은 자신이 어떤 유형인지 알고 있는가?"},
+      {type:"통계형",txt:"우리나라 10대의 93%가 자신의 MBTI를 알고 있다고 한다."},
+      {type:"사실형",txt:"MBTI는 80년 전 심리학자 캐서린 브릭스가 딸과 함께 만든 성격 검사이다."},
+      {type:"전문가인용형",txt:"곽금주 교수(서울대 심리학과)는 '청소년이 MBTI에 열광하는 것은 자기 이해를 향한 자연스러운 욕구'라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"여러분은 자신이 어떤 성격인지 궁금한 적이 있는가?"},
+      {type:"통계형",txt:"우리나라 청소년 10명 중 9명은 자신의 MBTI를 알고 있다고 한다."},
+      {type:"사실형",txt:"MBTI는 사람의 성격을 16가지 유형으로 나누는 검사이다."},
+      {type:"전문가인용형",txt:"심리학자 곽금주 교수는 'MBTI는 자신을 이해하는 첫걸음이 될 수 있다'고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"처음 만난 자리에서 MBTI를 먼저 묻는 문화, 들어본 적이 있는가?"},
+      {type:"통계형",txt:"한국갤럽 조사에 따르면 국내 20대의 79%가 MBTI 검사를 받은 경험이 있다고 한다."},
+      {type:"사실형",txt:"MBTI는 마이어스-브릭스 유형 지표로, 사람의 성격을 16가지로 분류하는 심리 검사이다."},
+      {type:"전문가인용형",txt:"심리학자 한덕웅 교수는 'MBTI는 자기 자신을 이해하고 타인을 이해하는 데 유용한 도구'라고 설명한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"요즘 청소년들이 처음 만나면 이름보다 MBTI를 먼저 묻는다는 사실을 알고 있는가?"},
+      {type:"통계형",txt:"2023년 조사에 따르면 우리나라 청소년의 88%가 자신의 MBTI를 알고 있다고 한다."},
+      {type:"사실형",txt:"MBTI는 1940년대 미국에서 개발된 성격 유형 검사로, 현재 전 세계 2백만 명이 매년 응시한다."},
+      {type:"전문가인용형",txt:"곽금주 서울대 심리학과 교수는 '청소년의 MBTI 열풍은 정체성 탐색의 일환'이라고 말한다."},
+    ],
+  },
+  "인공지능(AI)":{
+    friend:[
+      {type:"질문형",txt:"알파고가 이세돌을 이긴 날, 여러분은 어디 있었는가?"},
+      {type:"통계형",txt:"2024년 기준 전 세계 사람들이 하루에 ChatGPT를 1억 번 이상 사용한다고 한다."},
+      {type:"사실형",txt:"인공지능은 1950년대에 처음 등장했지만, 우리 생활에 본격적으로 들어온 것은 불과 10년이 채 되지 않는다."},
+      {type:"전문가인용형",txt:"뇌과학자 장동선 박사는 '인공지능은 인간의 뇌를 모방하지만, 아직 감정과 창의성에서는 인간을 따라오지 못한다'고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"스마트폰이 우리가 좋아하는 영상을 어떻게 알고 추천해주는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"요즘 초등학생 10명 중 8명은 인공지능 스피커를 써본 적이 있다고 한다."},
+      {type:"사실형",txt:"인공지능이란 컴퓨터가 사람처럼 생각하고 스스로 배울 수 있도록 만든 기술이다."},
+      {type:"전문가인용형",txt:"AI 연구자 김성훈 교수는 '인공지능은 우리가 상상하는 것보다 훨씬 빠르게 발전하고 있다'고 강조한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"스마트폰 속 추천 영상 기능, 누가 골라준다고 생각하는가?"},
+      {type:"통계형",txt:"전 세계 기업의 77%가 이미 인공지능 기술을 활용하고 있다고 한다."},
+      {type:"사실형",txt:"인공지능은 스스로 학습하는 컴퓨터 기술로, 현재 의료·교육·교통 등 모든 분야에 활용되고 있다."},
+      {type:"전문가인용형",txt:"미래학자 정지훈 교수는 '인공지능은 도구가 아니라 이제 우리 삶의 파트너가 되고 있다'고 말한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"스마트폰이 우리의 취향을 어떻게 아는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"2024년 기준 국내 스마트폰 사용자의 91%가 매일 인공지능 기술을 이용하고 있다고 한다."},
+      {type:"사실형",txt:"인공지능(AI)은 사람이 하던 판단과 학습을 컴퓨터가 대신하는 기술이다."},
+      {type:"전문가인용형",txt:"정지훈 교수는 '인공지능 시대에 가장 중요한 것은 기술이 아니라 인간적인 판단력'이라고 강조한다."},
+    ],
+  },
+  "공룡":{
+    friend:[
+      {type:"질문형",txt:"공룡이 지금도 살아있다면 우리의 삶은 어떻게 달라졌을까?"},
+      {type:"통계형",txt:"지금까지 발견된 공룡 화석의 종류가 무려 1,000종이 넘는다고 한다."},
+      {type:"사실형",txt:"공룡은 약 2억 3천만 년 전 처음 나타나 1억 6천만 년 동안 지구를 지배했다."},
+      {type:"전문가인용형",txt:"고생물학자 이융남 박사는 '공룡의 멸종 원인은 아직도 완전히 밝혀지지 않았다'고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"공룡이 왜 갑자기 사라졌는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"한반도에서만 2,000개가 넘는 공룡 발자국 화석이 발견되었다고 한다."},
+      {type:"사실형",txt:"공룡은 아주 오래전 지구에 살았던 거대한 파충류로, 지금으로부터 약 6,600만 년 전에 사라졌다."},
+      {type:"전문가인용형",txt:"한국지질자원연구원 이융남 박사는 '한반도의 공룡 화석은 세계적으로도 매우 중요한 자료'라고 설명한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"공룡이 갑자기 사라진 이유, 과학자들도 아직 완전히 밝히지 못했다는 것을 알고 있는가?"},
+      {type:"통계형",txt:"우리나라에서도 공룡 발자국 화석이 2,000개 이상 발견되었다고 한다."},
+      {type:"사실형",txt:"공룡은 중생대(약 2억 3천만 년 전~6,600만 년 전)에 살았던 거대한 파충류이다."},
+      {type:"전문가인용형",txt:"고생물학자 박진영 연구원은 '공룡 연구는 과거를 이해하는 것을 넘어 생명의 미래를 내다보는 일'이라고 말한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"우리 아이들이 가장 좋아하는 생물인 공룡, 얼마나 알고 있는가?"},
+      {type:"통계형",txt:"한반도에서 발견된 공룡 발자국 화석은 세계에서 세 번째로 많은 수준이다."},
+      {type:"사실형",txt:"공룡은 약 2억 3천만 년 전부터 6,600만 년 전까지 지구에 살았던 대형 파충류이다."},
+      {type:"전문가인용형",txt:"이융남 박사는 '공룡 화석은 지구 역사의 살아있는 증거'라고 강조한다."},
+    ],
+  },
+  "게임":{
+    friend:[
+      {type:"질문형",txt:"게임이 단순한 놀이를 넘어 하나의 직업이 되었다는 사실을 알고 있는가?"},
+      {type:"통계형",txt:"우리나라 청소년의 80% 이상이 주 1회 이상 게임을 한다고 한다."},
+      {type:"사실형",txt:"세계 최고 프로게이머 페이커의 연봉은 100억 원이 넘는 것으로 알려져 있다."},
+      {type:"전문가인용형",txt:"한국게임학회 위정현 교수는 '게임은 이제 문화이자 산업이며, 청소년의 창의성을 키우는 도구가 될 수 있다'고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"게임이 어떻게 만들어지는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"전 세계 초등학생이 가장 많이 하는 게임인 마인크래프트의 이용자가 2억 명이 넘는다고 한다."},
+      {type:"사실형",txt:"게임은 재미를 위해 만든 디지털 콘텐츠로, 지금은 하나의 스포츠이자 문화 산업이 되었다."},
+      {type:"전문가인용형",txt:"게임 연구자 위정현 교수는 '게임은 협력과 문제 해결 능력을 키우는 훌륭한 학습 도구가 될 수 있다'고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"게임이 단순한 오락을 넘어 직업과 문화가 된 시대, 실감하고 있는가?"},
+      {type:"통계형",txt:"2023년 국내 게임 산업 규모는 22조 원을 넘어섰다고 한다."},
+      {type:"사실형",txt:"게임은 디지털 기기를 이용해 즐기는 오락으로, 오늘날 e스포츠라는 정식 산업으로 발전했다."},
+      {type:"전문가인용형",txt:"위정현 교수는 '한국 게임 산업은 K팝에 이어 세계를 선도하는 문화 콘텐츠로 성장했다'고 평가한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"자녀가 하루에 게임을 몇 시간 하는지 알고 있는가?"},
+      {type:"통계형",txt:"국내 프로게이머 최고 연봉은 100억 원 이상으로, 웬만한 대기업 임원보다 높다고 한다."},
+      {type:"사실형",txt:"게임 산업은 현재 영화·음악 산업보다 규모가 크며, 정식 직업으로 인정받고 있다."},
+      {type:"전문가인용형",txt:"한국게임학회 위정현 회장은 '게임 리터러시 교육이 미래 세대에 반드시 필요하다'고 강조한다."},
+    ],
+  },
+  "반려동물":{
+    friend:[
+      {type:"질문형",txt:"반려동물을 기르는 가구가 이미 우리나라 인구의 4분의 1이 넘는다는 사실을 알고 있는가?"},
+      {type:"통계형",txt:"우리나라에서 키우는 반려동물 수가 무려 1,500만 마리가 넘는다고 한다."},
+      {type:"사실형",txt:"요즘 강아지 유치원, 고양이 카페, 반려동물 장례식장까지 생겼으니, 반려동물이 진정한 가족이 되었다고 할 수 있다."},
+      {type:"전문가인용형",txt:"동물행동 전문가 강형욱 훈련사는 '반려동물은 우리에게 말없는 위로를 건네는 존재'라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"강아지가 꼬리를 흔드는 것이 어떤 의미인지 알고 있는가?"},
+      {type:"통계형",txt:"우리나라에서 키우는 반려동물 수가 1,500만 마리가 넘는다고 한다."},
+      {type:"사실형",txt:"반려동물이란 사람과 함께 살며 정서적 도움을 주는 동물이다."},
+      {type:"전문가인용형",txt:"수의사 설채현 박사는 '반려동물과 교감하는 것이 아이의 공감 능력 발달에 도움이 된다'고 설명한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"길을 걷다가 강아지를 보고 절로 미소 지어본 경험이 있는가?"},
+      {type:"통계형",txt:"국내 반려동물 시장 규모는 2027년 6조 원을 넘어설 것으로 예상된다고 한다."},
+      {type:"사실형",txt:"반려동물이란 사람과 감정을 나누며 함께 생활하는 동물로, 개·고양이가 대표적이다."},
+      {type:"전문가인용형",txt:"강형욱 훈련사는 '반려동물은 훈련이 아니라 이해와 공감을 통해 함께 살아가는 존재'라고 강조한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"자녀가 반려동물을 키우고 싶다고 한 적이 있는가?"},
+      {type:"통계형",txt:"2023년 기준 국내 반려동물 양육 가구는 전체의 25.7%로, 네 가구 중 한 가구이다."},
+      {type:"사실형",txt:"반려동물은 정서적 교감을 나누는 가족 구성원으로, 이제 우리 사회에서 중요한 위치를 차지한다."},
+      {type:"전문가인용형",txt:"설채현 수의사는 '반려동물을 키우는 것은 아이에게 생명 존중과 책임감을 가르치는 최고의 교육'이라고 말한다."},
+    ],
+  },
+  "편의점 음식":{
+    friend:[
+      {type:"질문형",txt:"어제 편의점에서 무엇을 먹었는가? 우리가 그렇게 자주 찾는 편의점이 얼마나 대단한 공간인지 알고 있는가?"},
+      {type:"통계형",txt:"우리나라 편의점 수가 5만 개를 넘어 치킨집보다 많다고 한다."},
+      {type:"사실형",txt:"편의점 삼각김밥은 1982년 일본에서 처음 등장해 지금 한국에서 연간 10억 개가 팔린다고 한다."},
+      {type:"전문가인용형",txt:"음식 문화 평론가 황교익은 '편의점 음식은 단순한 먹을거리가 아니라 현대인의 생활 방식을 반영한 문화'라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"편의점에서 제일 좋아하는 음식이 무엇인가? 그 음식이 어떻게 만들어지는지 알고 있는가?"},
+      {type:"통계형",txt:"한국 편의점에서 하루에 팔리는 삼각김밥이 무려 200만 개라고 한다."},
+      {type:"사실형",txt:"편의점 음식이란 편의점에서 파는 간편한 식품이다."},
+      {type:"전문가인용형",txt:"정호영 셰프는 '편의점 식재료도 제대로 조합하면 훌륭한 한 끼가 된다'고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"바쁜 하루, 편의점 음식으로 한 끼를 해결해본 경험이 있는가?"},
+      {type:"통계형",txt:"국내 편의점 식품 시장 규모는 연간 10조 원에 달한다고 한다."},
+      {type:"사실형",txt:"편의점 음식이란 편의점에서 구매해 바로 먹을 수 있는 간편 식품을 말한다."},
+      {type:"전문가인용형",txt:"음식 문화 평론가 황교익은 '편의점은 현대 도시인의 부엌이 되었다'고 평가한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"자녀들이 방과 후 편의점에서 무엇을 먹는지 알고 있는가?"},
+      {type:"통계형",txt:"청소년의 68%가 주 2회 이상 편의점 음식을 섭취한다는 조사 결과가 있다."},
+      {type:"사실형",txt:"편의점 음식은 간편함을 넘어 이제 하나의 식문화로 자리 잡았다."},
+      {type:"전문가인용형",txt:"황교익 평론가는 '편의점 음식이 나쁜 것만은 아니지만, 균형 잡힌 식사를 대체할 수는 없다'고 말한다."},
+    ],
+  },
+  "K-팝":{
+    friend:[
+      {type:"질문형",txt:"K-팝이 빌보드 차트를 점령한 날, 여러분은 어디서 무엇을 하고 있었는가?"},
+      {type:"통계형",txt:"K-팝 관련 콘텐츠의 유튜브 조회 수가 2023년 기준 연간 1,200억 뷰를 넘어섰다고 한다."},
+      {type:"사실형",txt:"BTS의 유엔 연설 영상은 유튜브에서 5,000만 뷰를 넘겼으니, 음악이 아닌 연설로도 세계를 움직인 것이다."},
+      {type:"전문가인용형",txt:"HYBE 의장 방시혁은 'K-팝의 성공 비결은 음악과 퍼포먼스, 스토리텔링의 완벽한 결합'이라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"좋아하는 아이돌이 어떻게 데뷔하는지 알고 있는가?"},
+      {type:"통계형",txt:"K-팝 팬덤이 전 세계에 1억 명이 넘는다고 한다."},
+      {type:"사실형",txt:"K-팝은 한국 가수들이 만드는 음악 장르로, 전 세계 팬들이 열광하고 있다."},
+      {type:"전문가인용형",txt:"방시혁 의장은 'K-팝 아이돌은 가수이자 댄서이자 배우, 그 이상의 존재'라고 설명한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"언어가 달라도 전 세계 사람들이 한국 노래에 열광하는 이유가 무엇이라고 생각하는가?"},
+      {type:"통계형",txt:"K-팝 음반 수출액이 2023년 처음으로 1억 달러를 넘어섰다고 한다."},
+      {type:"사실형",txt:"K-팝은 한국의 대중음악 장르로, 음악·댄스·패션·영상을 결합한 종합 문화 콘텐츠이다."},
+      {type:"전문가인용형",txt:"방시혁 HYBE 의장은 'K-팝은 더 이상 한국 음악이 아니라 세계인의 음악'이라고 말한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"자녀가 좋아하는 K-팝 아이돌을 알고 있는가?"},
+      {type:"통계형",txt:"2023년 K-팝 음반 수출액은 전년 대비 30% 증가해 역대 최고치를 기록했다고 한다."},
+      {type:"사실형",txt:"K-팝은 한국 대중음악이 세계화된 장르로, 현재 한국의 핵심 문화 수출 상품이다."},
+      {type:"전문가인용형",txt:"방시혁 의장은 '한국 문화의 힘이 K-팝이라는 형식을 통해 세계로 뻗어나가고 있다'고 강조한다."},
+    ],
+  },
+  "환경오염":{
+    friend:[
+      {type:"질문형",txt:"오늘 하늘이 뿌연 이유가 무엇이라고 생각하는가?"},
+      {type:"통계형",txt:"매년 바다에 버려지는 플라스틱 쓰레기가 800만 톤에 달한다고 한다. 코끼리 100만 마리 무게이다."},
+      {type:"사실형",txt:"지구 평균 기온이 산업화 이전보다 1.1도 높아졌으며, 이 작은 차이가 기후를 크게 바꾸고 있다."},
+      {type:"전문가인용형",txt:"생태학자 최재천 교수는 '환경오염은 자연의 문제가 아니라 결국 인간의 문제'라고 경고한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"오늘 하늘이 뿌옇다면 그 이유가 무엇인지 알고 있는가?"},
+      {type:"통계형",txt:"우리나라 공기 오염이 심한 날, 응급실 방문 환자가 평소보다 20% 늘어난다고 한다."},
+      {type:"사실형",txt:"환경오염은 우리가 쓰고 버린 것들이 자연을 망가뜨리는 현상이다."},
+      {type:"전문가인용형",txt:"최재천 교수는 '우리가 자연을 파괴하면, 결국 자연도 우리를 돌보지 않게 된다'고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"지금 이 순간에도 지구 어딘가에서 숲이 사라지고 있다는 것을 알고 있는가?"},
+      {type:"통계형",txt:"UN 보고서에 따르면 현재 속도로 환경오염이 계속된다면 2050년에는 바다에 물고기보다 플라스틱이 더 많아진다고 한다."},
+      {type:"사실형",txt:"환경오염이란 인간 활동으로 자연 환경이 훼손되는 현상으로, 대기·수질·토양 오염 등이 있다."},
+      {type:"전문가인용형",txt:"최재천 교수는 '환경 문제는 과학의 문제이기 이전에 우리 모두의 생활 방식의 문제'라고 강조한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"우리 아이들이 살아갈 2050년 지구는 어떤 모습일 것이라고 생각하는가?"},
+      {type:"통계형",txt:"WHO에 따르면 매년 전 세계에서 700만 명이 대기오염으로 사망한다고 한다."},
+      {type:"사실형",txt:"환경오염은 산업화 이후 급속도로 심해져, 이제 기후변화라는 전 지구적 위기로 이어지고 있다."},
+      {type:"전문가인용형",txt:"생태학자 최재천 교수는 '다음 세대에 깨끗한 지구를 물려주는 것이 지금 우리 세대의 가장 중요한 책임'이라고 말한다."},
+    ],
+  },
+  "축구":{
+    friend:[
+      {type:"질문형",txt:"손흥민이 EPL에서 아시아 선수 최초 득점왕이 된 것이 얼마나 대단한 일인지 알고 있는가?"},
+      {type:"통계형",txt:"전 세계 축구 팬이 40억 명이라고 한다. 지구 인구 절반이 축구를 좋아하는 것이다."},
+      {type:"사실형",txt:"2002년 한국이 월드컵 4강을 했을 때, 거리 응원단이 600만 명에 달했다."},
+      {type:"전문가인용형",txt:"前 국가대표 감독 거스 히딩크는 '한국 축구의 잠재력은 세계 어느 나라에도 뒤지지 않는다'고 말한 바 있다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"축구에서 왜 손으로 공을 잡으면 안 되는지 알고 있는가?"},
+      {type:"통계형",txt:"축구는 전 세계 200개 이상의 나라에서 하는 스포츠로, 가장 많은 나라가 즐기는 운동이다."},
+      {type:"사실형",txt:"축구는 발로 공을 차서 상대 골대에 넣는 운동이다."},
+      {type:"전문가인용형",txt:"축구 해설위원 박문성은 '축구는 단순한 스포츠가 아니라 전술과 팀워크가 결합된 예술'이라고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"4년에 한 번 열리는 월드컵 결승전을 전 세계 몇 명이 시청한다고 생각하는가?"},
+      {type:"통계형",txt:"FIFA 월드컵 결승전의 전 세계 시청자는 15억 명에 달한다고 한다."},
+      {type:"사실형",txt:"축구는 두 팀이 발로 공을 차 상대 골대에 넣는 스포츠로, 전 세계에서 가장 인기 있는 종목이다."},
+      {type:"전문가인용형",txt:"박문성 해설위원은 '축구의 매력은 어떤 팀도 어느 순간 역전할 수 있다는 예측 불가능성에 있다'고 설명한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"2002년 월드컵 4강 신화를 기억하는가?"},
+      {type:"통계형",txt:"손흥민 선수는 아시아 선수 최초로 EPL 득점왕을 차지하며 한국 축구 역사를 새로 썼다."},
+      {type:"사실형",txt:"축구는 전 세계 200개국 이상에서 즐기는 스포츠로, '스포츠의 왕'이라 불린다."},
+      {type:"전문가인용형",txt:"히딩크 감독은 '한국 선수들은 체력과 정신력에서 세계 어느 나라보다 강하다'고 평가한 바 있다."},
+    ],
+  },
+  "웹툰":{
+    friend:[
+      {type:"질문형",txt:"오늘 네이버 웹툰 몇 편을 봤는가? 그것이 사실 세계가 주목하는 콘텐츠라는 것을 알고 있는가?"},
+      {type:"통계형",txt:"네이버 웹툰 하루 이용자가 8,200만 명이라고 한다."},
+      {type:"사실형",txt:"웹툰 《신과 함께》는 영화로 만들어져 1,400만 관객을 돌파했다."},
+      {type:"전문가인용형",txt:"웹툰 작가 주호민은 '웹툰은 누구나 이야기꾼이 될 수 있는 민주적인 창작 공간'이라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"좋아하는 웹툰이 어떻게 만들어지는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"우리나라 웹툰 시장 규모가 연간 2조 원이 넘는다고 한다."},
+      {type:"사실형",txt:"웹툰은 인터넷에서 보는 만화로, 우리나라에서 처음 만들어진 새로운 형식의 이야기이다."},
+      {type:"전문가인용형",txt:"웹툰 연구자 박석환 교수는 '웹툰은 한국이 세계 만화 시장에 새로운 규칙을 제시한 혁신'이라고 평가한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"스마트폰으로 세로 스크롤 만화를 본 적이 있는가? 그것이 바로 한국이 발명한 웹툰이다."},
+      {type:"통계형",txt:"한국 웹툰의 해외 수출액이 2023년 기준 9,600억 원을 넘어섰다고 한다."},
+      {type:"사실형",txt:"웹툰은 인터넷 기반의 디지털 만화로, 한국이 세계 최초로 개발해 글로벌 콘텐츠로 성장시켰다."},
+      {type:"전문가인용형",txt:"박석환 교수는 '웹툰은 만화의 진화가 아니라 완전히 새로운 이야기 양식의 탄생'이라고 설명한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"자녀가 스마트폰으로 즐기는 웹툰이 드라마·영화 원작이 된다는 것을 알고 있는가?"},
+      {type:"통계형",txt:"국내 웹툰 산업 종사자는 20만 명을 넘어서며 주요 직업군으로 자리 잡았다."},
+      {type:"사실형",txt:"웹툰은 한국이 만들어낸 세계적인 디지털 콘텐츠 장르로, 현재 넷플릭스·디즈니와 협력 중이다."},
+      {type:"전문가인용형",txt:"주호민 작가는 '웹툰이 영화, 드라마, 게임으로 이어지는 것이 K-콘텐츠의 미래'라고 말한다."},
+    ],
+  },
+  "자전거":{
+    friend:[
+      {type:"질문형",txt:"자전거가 자동차보다 먼저 발명되었다는 것을 알고 있는가?"},
+      {type:"통계형",txt:"서울 따릉이 하루 이용 건수가 20만 건을 넘는다고 한다."},
+      {type:"사실형",txt:"자전거는 1817년 독일에서 처음 발명되었으며, 당시에는 페달도 없었다."},
+      {type:"전문가인용형",txt:"한국자전거단체연합회 김병훈 대표는 '자전거는 환경을 지키면서 건강도 챙기는 가장 지혜로운 이동 수단'이라고 말한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"자전거를 탈 때 왜 넘어지지 않는지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"우리나라 자전거 도로 길이가 2만 km가 넘는다고 한다."},
+      {type:"사실형",txt:"자전거는 두 개의 바퀴와 페달로 움직이는 이동 수단이다."},
+      {type:"전문가인용형",txt:"사이클 선수 나아름은 '자전거는 누구나 쉽게 시작할 수 있는 최고의 운동'이라고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"자동차 대신 자전거로 출퇴근하면 1년에 얼마나 절약할 수 있을지 생각해본 적이 있는가?"},
+      {type:"통계형",txt:"전 세계 자전거 사용자가 약 10억 명으로, 자동차 보유자보다 많다고 한다."},
+      {type:"사실형",txt:"자전거는 화석 연료 없이 사람의 힘으로 움직이는 친환경 교통수단이다."},
+      {type:"전문가인용형",txt:"김병훈 대표는 '자전거 타기가 일상화되면 교통 문제와 환경 문제를 동시에 해결할 수 있다'고 강조한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"어릴 때 처음 자전거를 배우던 날을 기억하는가?"},
+      {type:"통계형",txt:"자전거 통근자는 동일 거리 자동차 통근자에 비해 심혈관 질환 위험이 46% 낮다는 연구 결과가 있다."},
+      {type:"사실형",txt:"자전거는 건강과 환경을 동시에 지킬 수 있는 교통수단으로, 전 세계적으로 다시 주목받고 있다."},
+      {type:"전문가인용형",txt:"한국자전거단체연합회 김병훈 대표는 '자전거 문화가 확산될수록 도시의 삶의 질이 높아진다'고 말한다."},
+    ],
+  },
+  "왕과 사는 남자(단종·계유정난)":{
+    friend:[
+      {type:"질문형",txt:"12살짜리 왕이 삼촌에게 왕위를 빼앗겼다면 어떤 기분이었을까?"},
+      {type:"통계형",txt:"영화 《왕과 사는 남자》가 개봉 3주 만에 500만 관객을 돌파했다."},
+      {type:"사실형",txt:"단종은 조선 6대 왕으로, 12세에 왕위에 올랐지만 삼촌 수양대군에게 왕위를 빼앗겼다."},
+      {type:"전문가인용형",txt:"역사학자 신병주 교수는 '계유정난은 단순한 권력 다툼이 아니라 조선의 정치 구조를 바꾼 사건'이라고 설명한다."},
+    ],
+    sibling:[
+      {type:"질문형",txt:"어린 왕이 삼촌에게 왕위를 빼앗기면 어떤 일이 벌어질까?"},
+      {type:"통계형",txt:"계유정난은 1453년, 조선의 왕권을 뒤바꾼 역사적인 사건이다."},
+      {type:"사실형",txt:"단종은 어린 나이에 왕이 됐지만 삼촌 수양대군에게 왕위를 빼앗긴 비운의 왕이다."},
+      {type:"전문가인용형",txt:"신병주 교수는 '단종의 이야기는 권력이 약자에게 얼마나 가혹한지를 보여주는 역사적 교훈'이라고 말한다."},
+    ],
+    stranger:[
+      {type:"질문형",txt:"왕이 신하에게 왕위를 빼앗긴다면 어떤 일이 벌어질까?"},
+      {type:"통계형",txt:"영화 《왕과 사는 남자》는 2025년 개봉해 천만 관객을 돌파한 역사 영화이다."},
+      {type:"사실형",txt:"계유정난은 1453년 수양대군이 조카 단종의 왕위를 빼앗은 조선의 역사적 사건이다."},
+      {type:"전문가인용형",txt:"건국대 사학과 신병주 교수는 '계유정난을 이해하면 조선 전기의 권력 구조 전체가 보인다'고 설명한다."},
+    ],
+    parents:[
+      {type:"질문형",txt:"조선시대 왕위 다툼이 현대 영화로 만들어진다면 어떨 것이라고 생각하는가?"},
+      {type:"통계형",txt:"《왕과 사는 남자》는 개봉 이후 1,000만 관객을 돌파하며 역대 역사 영화 흥행 1위를 기록했다."},
+      {type:"사실형",txt:"계유정난(1453년)은 수양대군이 어린 단종의 왕권을 탈취한 조선의 대표적 권력 교체 사건이다."},
+      {type:"전문가인용형",txt:"역사학자 신병주 교수는 '단종과 세조의 관계는 역사가 얼마나 복잡한 인간 드라마인지를 보여준다'고 말한다."},
+    ],
+  },
+};
+
+function getOpeners(topic,target){
+  const key=Object.keys(OPENER_DB).find(k=>topic.replace(/\s/g,"").includes(k.replace(/\s/g,"").split("(")[0])||k.replace(/\s/g,"").split("(")[0].includes(topic.replace(/\s/g,"").slice(0,3)));
+  const db=key?OPENER_DB[key]:null;
+  if(db&&db[target])return db[target];
+  return[
+    {type:"질문형",txt:`${topic}에 대해 여러분은 얼마나 알고 있는가?`},
+    {type:"통계형",txt:`${topic}은 우리 생활과 깊이 연결된 주제라고 한다.`},
+    {type:"사실형",txt:`${topic}은 오늘날 매우 중요한 주제 중 하나이다.`},
+    {type:"전문가인용형",txt:`전문가들은 ${topic}이 현대 사회에서 점점 더 중요해지고 있다고 말한다.`},
+  ];
+}
+
+const MATE={
+  s2:{
+    init(topic,target){
+      const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+      const q={
+        friend:`"${topic}" 설명문을 쓰려는구나! ${tL}에게 설명할 때 제일 먼저 무엇을 알려줘야 할 것 같은가?`,
+        sibling:`${tL}에게 "${topic}"을 설명할 거구나! ${tL}이 제일 어려워할 부분이 무엇일까?`,
+        stranger:`처음 만난 사람에게 "${topic}"을 설명하는 것이다. 그 사람이 아무것도 모른다면 무엇부터 말해야 할까?`,
+        parents:`${tL}에게 "${topic}"을 설명할 거군요. ${tL}이 이 주제를 얼마나 알고 계실 것 같은가?`,
+      };
+      return{msg:q[target]||q.stranger,opts:["뜻부터 알려줘야 할 것 같아","왜 중요한지 말해줘야 할 것 같아","흥미로운 사례를 먼저 보여줘야 할 것 같아"],type:"q"};
+    },
+    reply(userMsg,topic,target,turn){
+      if(turn===0)return{msg:`좋다! 그 생각을 바탕으로 다음 단계에서 처음 문장을 직접 써볼 거야. AI 촉진자가 예시 문장도 보여줄게.`,opts:["다음 단계로 갈게요"],type:"q"};
+      return{msg:`처음 구성 단계에서 직접 써보자!`,opts:[],type:"q"};
+    }
+  },
+  s3:{
+    init(topic,target){
+      const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+      return{msg:`처음 문장을 같이 만들어보자. "${topic}"을 읽을 ${tL}의 관심을 끌려면 어떻게 시작하면 좋을까?`,opts:["질문으로 시작할게","통계·사실로 시작할게","전문가의 말로 시작할게","예시 문장 먼저 보여줘"],type:"q"};
+    },
+    reply(userMsg,topic,target,turn){
+      const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+      const openers=getOpeners(topic,target);
+      if(turn===0){
+        return{msg:`좋아! ${tL}을 위한 처음 문장 예시 4가지야. 클릭하면 바로 반영되고, 직접 수정해서 입력해도 돼 👇`,opts:[],type:"show_examples",examples:openers};
+      }
+      if(turn===1){
+        if(userMsg.length<6)return{msg:`조금 더 구체적으로 써줄 수 있어? ${tL}이 읽었을 때 관심이 생길 만한 문장이면 좋겠어!`,opts:[],type:"q"};
+        return{msg:`👍 이 문장이 처음 구성 ①에 반영됐어!\n\n"${userMsg.slice(0,50)}${userMsg.length>50?"...":""}"\n\n마음에 들면 다음으로 넘어가고, 수정하고 싶으면 아래 칸에 다시 써봐.`,opts:["좋아요, 다음으로 갈게요","조금 수정할게요"],type:"reflect",openerDraft:userMsg};
+      }
+      if(turn>=2){
+        const isOk=userMsg.includes("좋아")||userMsg.includes("다음")||userMsg.includes("갈게");
+        if(isOk)return{msg:`완벽해! ✅ 이제 설명 방법을 고르면 처음 구성이 완성돼. 다음 단계로 가보자!`,opts:[],type:"q"};
+        return{msg:`수정한 문장을 아래 칸에 입력해봐. 입력하면 바로 ①에 반영할게!`,opts:[],type:"q"};
+      }
+      return{msg:`처음 구성이 거의 다 됐어! 다음 단계로 넘어가자.`,opts:[],type:"q"};
+    }
+  },
+  s4:{
+    init(topic,target){
+      const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+      return{msg:`이제 설명 방법을 골라야 해. "${topic}"을 ${tL}에게 설명할 때 어떤 방법이 제일 잘 맞을 것 같아?`,opts:["뜻을 먼저 밝혀야 해 (정의)","예시를 들어야 해 (예시)","비슷한 것과 비교해야 해 (비교·대조)","원인과 결과를 설명해야 해 (인과)"],type:"q"};
+    },
+    reply(userMsg,topic,target,methods,turn){
+      const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+      const mN=methods.map(m=>m.name);
+      if(turn===0){
+        const hasDef=userMsg.includes("정의")||userMsg.includes("뜻");
+        const hasEx=userMsg.includes("예시");
+        if(hasDef)return{msg:`정의! 좋은 선택이야. 그런데 정의만 쓰면 조금 딱딱할 수 있어. 하나 더 추가해볼까?`,opts:["예시 추가","분류 추가","인과 추가"],type:"q"};
+        if(hasEx)return{msg:`예시! 구체적인 사례가 있으면 ${tL}이/가 바로 이해할 수 있지. ${tL}이/가 공감할 만한 예시가 뭐가 있을까?`,opts:[],type:"q"};
+        return{msg:`좋아! 그 방법이 왜 "${topic}" 설명에 잘 맞다고 생각하는가?`,opts:[],type:"q"};
+      }
+      if(turn===1&&mN.length>=2)return{msg:`${mN.join(" + ")} 조합! 👍\n처음 구성 ③ 설명 방법 예고 문장이 반영됐어. 확인해봐!`,opts:[],type:"reflect_method"};
+      if(mN.length<2)return{msg:`하나 더 추가해봐! ${tL}에게 더 잘 전달하려면 어떤 방법이 필요할까?`,opts:["예시 추가","분류 추가","인과 추가"],type:"q"};
+      return{msg:`방법도 정해졌어. 이제 처음 완성을 확인하러 가자! ✅`,opts:[],type:"q"};
+    }
+  }
+};
+
+let A={step:1,topic:"",target:"",methods:[],draft:{opener:"",intro_sentence:"",method_preview:""},mateHist:[],mateTurn:0,teamPhase:"setup",memberCount:4,members:["","","",""],currentWriter:0,submissions:[],winner:null,_work:{methods:[],targetSel:""},showOutlines:{},pendingExamples:null,expandedMethods:{}};
+
+function renderBar(){
+  const b=document.getElementById("sbar");b.innerHTML="";
+  for(let i=1;i<=6;i++){
+    const w=document.createElement("div");w.className="sw";
+    const done=A.step>i,active=A.step===i,c=done?"#1D9E75":active?SC[i-1]:"#bbb";
+    w.innerHTML=`<div class="sdot" style="background:${c};${active?`box-shadow:0 0 0 3px ${c}33`:""}">${done?"✓":i}</div><div class="slbl" style="color:${active?c:done?"#1D9E75":"#8e8e93"}">${SL[i-1]}</div>`;
+    b.appendChild(w);
+    if(i<6){const l=document.createElement("div");l.className="sl";l.style.background=done?"#1D9E75":"#e5e5ea";b.appendChild(l);}
+  }
+}
+
+function initMate(step){
+  let init;
+  if(step===2)init=MATE.s2.init(A.topic,A.target);
+  else if(step===3)init=MATE.s3.init(A.topic,A.target);
+  else if(step===4)init=MATE.s4.init(A.topic,A.target);
+  else return;
+  A.mateHist=[{role:"ai",msg:init.msg,opts:init.opts,type:init.type}];
+  A.mateTurn=0;A.pendingExamples=null;
+}
+
+function go(n){
+  if(n===6){A.teamPhase="setup";A.submissions=[];A.currentWriter=0;A.winner=null;A._work={methods:[],targetSel:""};}
+  if(n===2||n===3||n===4)initMate(n);
+  A.step=n;renderBar();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function selectExample(txt){
+  A.draft.opener=txt;A.pendingExamples=null;
+  A.mateHist.push({role:"user",msg:txt});
+  const resp={msg:`👍 이 문장이 처음 구성 ①에 반영됐어!\n\n"${txt.slice(0,60)}${txt.length>60?"...":""}"\n\n마음에 들면 다음으로 넘어가고, 직접 수정하고 싶으면 아래 칸에 써봐.`,opts:["좋아요, 다음으로 갈게요","조금 수정할게요"],type:"reflect",openerDraft:txt};
+  A.mateTurn++;A.mateHist.push({role:"ai",msg:resp.msg,opts:resp.opts,type:resp.type});
+  render();setTimeout(()=>{const c=document.getElementById("chatEl");if(c)c.scrollTop=c.scrollHeight;},50);
+}
+
+function sendMate(txt){
+  if(!txt||!txt.trim())return;
+  if(A.step===3&&A.mateTurn>=1&&txt.length>5&&!txt.includes("갈게")&&!txt.includes("좋아")&&!txt.includes("수정"))A.draft.opener=txt;
+  A.mateHist.push({role:"user",msg:txt});A.pendingExamples=null;render();
+  setTimeout(()=>{
+    let resp;
+    if(A.step===2)resp=MATE.s2.reply(txt,A.topic,A.target,A.mateTurn);
+    else if(A.step===3)resp=MATE.s3.reply(txt,A.topic,A.target,A.mateTurn);
+    else if(A.step===4)resp=MATE.s4.reply(txt,A.topic,A.target,A.methods,A.mateTurn);
+    else resp={msg:"잘 하고 있어! 계속 생각해봐.",opts:[],type:"q"};
+    if(resp.type==="reflect"&&resp.openerDraft)A.draft.opener=resp.openerDraft;
+    if(resp.type==="reflect_method"&&A.methods.length>=2)A.draft.method_preview=A.methods.map(m=>m.name).join(", ")+" 방법으로 설명하겠습니다.";
+    if(resp.type==="show_examples")A.pendingExamples=resp.examples;
+    if(A.step===3&&A.mateTurn===1&&(txt.includes("이대로")||txt.includes("좋아")||txt.includes("다음")))A.draft.intro_sentence=`이 글에서는 ${A.topic}에 대해 설명하겠습니다.`;
+    A.mateTurn++;A.mateHist.push({role:"ai",msg:resp.msg,opts:resp.opts||[],type:resp.type});
+    render();setTimeout(()=>{const c=document.getElementById("chatEl");if(c)c.scrollTop=c.scrollHeight;},50);
+  },500);
+}
+
+function renderMate(){
+  let html="";
+  A.mateHist.forEach(m=>{
+    if(m.role==="user"){html+=`<div class="bme">${m.msg}</div>`;}
+    else if(m.type==="reflect"||m.type==="reflect_method"){
+      const parts=m.msg.split("\n\n");
+      html+=`<div class="bai">${parts[0]}</div>`;
+      if(parts[1])html+=`<div class="breflect">✅ 처음 구성 ①에 반영됨<br><em>${parts[1]}</em></div>`;
+      if(parts[2])html+=`<div class="bai">${parts[2]}</div>`;
+    }else{html+=`<div class="bai">${m.msg.replace(/\n/g,"<br>")}</div>`;}
+  });
+  let exHtml="";
+  if(A.pendingExamples&&A.pendingExamples.length){
+    exHtml=`<div class="ex-cards">`;
+    A.pendingExamples.forEach(ex=>{exHtml+=`<div class="ex-card" onclick="selectExample('${ex.txt.replace(/'/g,"\\'").replace(/"/g,"&quot;")}')"><div class="ex-type">${ex.type}</div><div class="ex-txt">${ex.txt}</div></div>`;});
+    exHtml+=`<div style="font-size:0.67rem;color:#8e8e93;margin-top:3px">👆 클릭하면 바로 처음 구성에 반영돼요. 직접 수정해서 입력해도 돼요!</div></div>`;
+  }
+  const last=A.mateHist.filter(m=>m.role==="ai").slice(-1)[0];
+  const opts=(last?.type!=="show_examples")?(last?.opts||[]):[];
+  return `<div class="mbox"><div class="mhd"><div class="mav">🤖</div><div><div class="mnm">설명문 AI 촉진자</div><div class="msb">질문으로 사고를 돕고, 답변을 처음 구성에 바로 반영해요</div></div></div><div class="chat" id="chatEl">${html}</div>${exHtml}${opts.length?`<div class="mopts">${opts.map(o=>`<button class="mopt" onclick="sendMate('${o.replace(/'/g,"\\'").replace(/"/g,"&quot;")}');this.closest('.mopts').remove()">${o}</button>`).join("")}</div>`:""}<div class="minrow"><input class="minp" id="mInp" placeholder="AI 촉진자에게 생각 말하기 (또는 직접 문장 입력)..." onkeydown="if(event.key==='Enter'&&this.value.trim()){sendMate(this.value);this.value=''}"/><button class="msend" onclick="const v=document.getElementById('mInp');if(v&&v.value.trim()){sendMate(v.value);v.value=''}">전송</button></div></div>`;
+}
+
+function buildIntroText(topic,target,methods){
+  const tL=TARGETS.find(t=>t.id===target)?.label||"독자";
+  const mN=methods.length?methods.map(m=>m.name).join(", "):"(아직 선택 안 함)";
+  const opener=A.draft.opener||`${topic}에 대해 여러분은 얼마나 알고 있는가?`;
+  const methodPrev=methods.length>=2?`${mN} 방법으로 설명하겠습니다.`:"(설명 방법을 고른 후 완성됩니다)";
+  return `1. 처음 (서론)\n══════════════════════════\n주제: ${topic}\n설명 대상: ${tL}\n설명 방법: ${mN}\n══════════════════════════\n\n① 화제 제시\n   ${opener}\n\n② 설명 대상 소개\n   이 글에서는 ${topic}에 대해 설명하겠습니다.\n\n③ 설명 방법 예고\n   ${methodPrev}`;
+}
+
+function togExpand(id){A.expandedMethods[id]=!A.expandedMethods[id];render();}
+function togM(id){const m=METHODS.find(x=>x.id===id);if(!m)return;const i=A.methods.findIndex(x=>x.id===id);if(i===-1)A.methods.push(m);else A.methods.splice(i,1);render();}
+function togWM(id){const m=METHODS.find(x=>x.id===id);if(!m)return;const i=A._work.methods.findIndex(x=>x.id===id);if(i===-1)A._work.methods.push(m);else A._work.methods.splice(i,1);render();}
+
+function render(){
+  const el=document.getElementById("main"),sc=SC[A.step-1];
+  if(A.step===1)r1(el,sc);else if(A.step===2)r2(el,sc);else if(A.step===3)r3(el,sc);
+  else if(A.step===4)r4(el,sc);else if(A.step===5)r5(el,sc);else r6(el,sc);
+  setTimeout(()=>{const c=document.getElementById("chatEl");if(c)c.scrollTop=c.scrollHeight;},50);
+}
+
+function r1(el,sc){
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">1</div><div><div class="stit">모둠 주제를 골라봐요</div><div class="sdsc">12개 주제 중 하나를 선택하세요</div></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px" class="tgrid">${TOPICS.map(t=>`<div onclick="A.topic='${t.replace(/'/g,"\\'").replace(/\(/g,"[").replace(/\)/g,"]")}';A.draft={opener:'',intro_sentence:'',method_preview:''};render()" style="border:${A.topic===t?'1.5px solid '+sc:'1px solid #e5e5ea'};border-radius:10px;padding:10px 7px;text-align:center;cursor:pointer;font-size:0.79rem;background:${A.topic===t?sc+'15':'#f9f9f9'};color:${A.topic===t?sc:'#1a1a2e'};font-weight:${A.topic===t?'600':'400'};line-height:1.4;transition:all .2s">${t}</div>`).join("")}</div>${A.topic?`<div style="background:${sc}15;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:7px;font-size:0.83rem"><span>✅</span><span>선택: <strong>${A.topic}</strong></span></div><button class="btn btp bf" style="background:${sc}" onclick="go(2)">다음 → 누구에게 설명할까요?</button>`:""}</div>`;
+}
+
+function r2(el,sc){
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">2</div><div><div class="stit">누구에게 설명할 건가요?</div><div class="sdsc">대상을 고르면 AI 촉진자가 맞춤 질문을 던져줘요</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px" class="tgrid">${TARGETS.map(t=>{const sel=A.target===t.id;return`<div onclick="A.target='${t.id}';const init=MATE.s2.init(A.topic,'${t.id}');A.mateHist=[{role:'ai',msg:init.msg,opts:init.opts,type:init.type}];A.mateTurn=0;A.pendingExamples=null;render()" style="border:${sel?'1.5px solid '+sc:'1px solid #e5e5ea'};border-radius:12px;padding:14px 12px;cursor:pointer;background:${sel?sc+'10':'#f9f9f9'};text-align:center;transition:all .2s"><div style="font-size:1.8rem;margin-bottom:7px">${t.icon}</div><div style="font-weight:600;font-size:0.85rem;color:${sel?sc:'#1a1a2e'};margin-bottom:3px">${t.label}</div><div style="font-size:0.68rem;color:#636366;line-height:1.4">${t.desc}</div><div style="font-size:0.6rem;background:${sel?sc:'#e5e5ea'};color:${sel?'#fff':'#8e8e93'};border-radius:20px;padding:2px 8px;margin-top:6px;display:inline-block;font-weight:500">${t.tone}</div></div>`;}).join("")}</div>${A.target?`${renderMate()}<button class="btn btp bf" style="background:${sc}" onclick="go(3)">다음 → 처음 구성 쓰기</button>`:`<div class="ib" style="border-left-color:${sc}">💡 대상을 고르면 AI 촉진자가 등장해요!</div>`}</div>`;
+}
+
+function r3(el,sc){
+  const openerFilled=!!A.draft.opener;
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">3</div><div><div class="stit">처음(서론) 구성하기</div><div class="sdsc">AI 촉진자와 함께 처음 문장을 만들어봐요</div></div></div>${renderMate()}<div class="dv"></div><div style="font-size:0.76rem;font-weight:600;margin-bottom:6px;color:#1a1a2e">📝 처음 구성 초안 <span style="font-size:0.64rem;color:#8e8e93;font-weight:400">— 예시를 고르거나 직접 입력하면 자동으로 채워져요</span></div><div class="draft-box"><div class="draft-head">✅ 처음 구성 실시간 반영</div><div class="draft-body"><div class="draft-row"><div class="draft-label">① 화제 제시</div><div class="draft-val ${openerFilled?'filled':'empty'}">${openerFilled?A.draft.opener:"아직 작성 전이에요. 위에서 예시를 고르거나 직접 입력해봐요!"}</div>${openerFilled?`<div style="display:flex;gap:5px;margin-top:5px"><input id="openerEdit" value="${A.draft.opener.replace(/"/g,'&quot;')}" style="flex:1;font-size:0.79rem;padding:6px 10px"/><button onclick="A.draft.opener=document.getElementById('openerEdit').value;render()" class="btn btp" style="background:#534AB7;padding:6px 11px;font-size:0.72rem;white-space:nowrap">수정</button></div>`:""}</div><div class="draft-row"><div class="draft-label">② 설명 대상 소개</div><div class="draft-val filled">이 글에서는 ${A.topic}에 대해 설명하겠습니다.</div></div><div class="draft-row"><div class="draft-label">③ 설명 방법 예고</div><div class="draft-val empty">(4단계에서 방법을 고르면 자동 완성됩니다)</div></div></div></div><button class="btn btp bf" style="background:${sc}" onclick="go(4)">다음 → 설명 방법 선택</button></div>`;
+}
+
+function r4(el,sc){
+  const methodCards=METHODS.map(m=>{
+    const sel=!!A.methods.find(x=>x.id===m.id);const expanded=!!A.expandedMethods[m.id];
+    const markerHtml=m.markers.map(mk=>`<div class="marker-row"><span class="marker-tag" style="background:${m.color}">${mk}</span></div>`).join("");
+    return`<div class="method-card" style="border-color:${sel?m.color:'#e5e5ea'};background:${sel?m.color+'08':'#fff'}"><div class="method-head" onclick="togM('${m.id}')"><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid ${sel?m.color:'#d1d1d6'};background:${sel?m.color:'transparent'};display:flex;align-items:center;justify-content:center;color:${sel?'#fff':'transparent'};font-size:0.72rem;flex-shrink:0">✓</div><span class="method-icon">${m.icon}</span><span class="method-name" style="color:${sel?m.color:'#1a1a2e'}">${m.name}</span><span class="method-desc">${m.desc}</span><span onclick="event.stopPropagation();togExpand('${m.id}')" style="font-size:0.67rem;color:${m.color};cursor:pointer;margin-left:6px">${expanded?"▲":"▼ 표지어"}</span></div>${expanded?`<div class="method-markers">${markerHtml}<div class="method-ex-line">${m.ex}</div></div>`:""}</div>`;
+  }).join("");
+  const mN=A.methods.length>=2?A.methods.map(m=>m.name).join(", ")+" 방법으로 설명하겠습니다.":"";
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">4</div><div><div class="stit">설명 방법을 골라요</div><div class="sdsc">AI 촉진자와 함께 방법을 고르고, ▼ 표지어도 확인해봐요</div></div></div>${renderMate()}<div class="dv"></div><div style="font-size:0.75rem;font-weight:600;margin-bottom:7px;color:#1a1a2e">📖 설명 방법 8가지 <span style="font-size:0.63rem;color:#8e8e93;font-weight:400">— ▼ 클릭하면 표지어와 예시 문장을 볼 수 있어요</span></div><div>${methodCards}</div>${A.methods.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${A.methods.map(m=>`<span class="tag" style="background:${m.color}">${m.icon} ${m.name}</span>`).join("")}</div>`:""}<div class="draft-box" style="margin-top:10px"><div class="draft-head">📝 처음 구성 ③ 실시간 반영</div><div class="draft-body"><div class="draft-row"><div class="draft-label">③ 설명 방법 예고</div><div class="draft-val ${A.methods.length>=2?'filled':'empty'}">${A.methods.length>=2?mN:"2가지 이상 선택하면 자동으로 채워져요!"}</div></div></div></div>${A.methods.length>=2?`<button class="btn btp bf" style="background:${sc}" onclick="A.draft.method_preview=A.methods.map(m=>m.name).join(', ')+' 방법으로 설명하겠습니다.';go(5)">다음 → 처음 완성 확인</button>`:`<button class="btn bf" disabled>2가지 이상 선택 후 다음으로</button>`}</div>`;
+}
+
+function r5(el,sc){
+  const full=buildIntroText(A.topic,A.target,A.methods);
+  const tI=TARGETS.find(t=>t.id===A.target)||{label:"독자"};
+  const lines=full.split("\n").map(line=>{let c="#e8e8f8";if(/^1\. /.test(line)||/^══/.test(line)||/^주제:|^설명 대상:|^설명 방법:/.test(line))c="#EF9F27";else if(/^①|^②|^③/.test(line))c="#5DCAA5";else if(/^   /.test(line))c="#85B7EB";return`<span class="oline" style="color:${c}">${line.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`;}).join("");
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">5</div><div><div class="stit">처음(서론) 완성! 🎉</div><div class="sdsc">AI 촉진자와 함께 만든 처음 구성이에요</div></div></div><div class="obox"><button id="cpBtn" onclick="navigator.clipboard.writeText(document.getElementById('oC').innerText).then(()=>{document.getElementById('cpBtn').textContent='✅ 복사됨';setTimeout(()=>{document.getElementById('cpBtn').textContent='📋 복사'},2000)})" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#ccc;border-radius:7px;padding:3px 9px;font-size:0.63rem;cursor:pointer;font-family:inherit">📋 복사</button><div id="oC">${lines}</div></div><div class="ib" style="border-left-color:#1D9E75"><strong style="color:#085041">✅ 처음 완성!</strong><br>${A.topic} → ${tI.label} → ${A.methods.map(m=>m.name).join(", ")}<br><span style="font-size:0.7rem">이 구성을 바탕으로 가운데(본론)와 끝(결론)을 채우면 설명문이 완성돼요.</span></div><div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap"><button class="btn btp" style="background:#378ADD" onclick="window.print()">🖨️ 인쇄</button><button class="btn btp" style="background:#D4537E" onclick="go(6)">👥 모둠 토론 →</button><button class="btn" onclick="go(3)">← 처음 다시 쓰기</button></div></div>`;
+}
+
+function r6(el,sc){if(A.teamPhase==="setup")r6s(el,sc);else if(A.teamPhase==="writing")r6w(el,sc);else if(A.teamPhase==="compare")r6c(el,sc);else r6d(el,sc);}
+
+function r6s(el,sc){
+  const rows=Array.from({length:A.memberCount},(_,i)=>`<div style="display:flex;gap:7px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:${MC[i%MC.length]};color:#fff;font-size:0.67rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</div><input placeholder="모둠원 ${i+1} 이름" value="${A.members[i]||""}" oninput="A.members[${i}]=this.value;r6sb()" id="m${i}" style="flex:1"/></div>`).join("");
+  const cBtns=[3,4,5,6].map(n=>`<button onclick="A.memberCount=${n};A.members=A.members.slice(0,${n}).concat(Array(Math.max(0,${n}-A.members.length)).fill(''));render()" class="btn" style="padding:5px 11px;font-size:0.71rem;${A.memberCount===n?'background:'+sc+';color:#fff;border-color:'+sc:''}">${n}명</button>`).join("");
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">6</div><div><div class="stit">모둠 토론 · 비교</div><div class="sdsc">모둠원 각자의 처음 구성을 비교하고 최선안을 골라요</div></div></div><div style="font-size:0.77rem;font-weight:600;margin-bottom:8px">👥 모둠원 이름을 입력해요</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" class="tgrid">${rows}</div><div style="display:flex;align-items:center;gap:7px;margin-bottom:12px"><span style="font-size:0.73rem;color:#636366">모둠원 수:</span>${cBtns}</div><div class="ib" style="border-left-color:#378ADD"><strong style="color:#0C447C">📋 진행 방법</strong><br>① 이름 입력 → ② 기기 넘겨 대상·방법 선택 → ③ 비교·토론 → ④ 최선안 결정</div><button id="stBtn" class="btn btp bf" style="background:${sc}" onclick="r6sw()">작성 시작하기 →</button></div>`;r6sb();
+}
+function r6sb(){const f=A.members.slice(0,A.memberCount).filter(m=>m.trim()).length;const b=document.getElementById("stBtn");if(!b)return;b.disabled=f<2;b.textContent=f>=2?`${f}명 입력 완료 — 작성 시작하기 →`:"이름을 2명 이상 입력해주세요";}
+function r6sw(){A.members=A.members.slice(0,A.memberCount).filter(m=>m.trim());A.memberCount=A.members.length;A.submissions=[];A.currentWriter=0;A._work={methods:[],targetSel:""};A.teamPhase="writing";render();}
+
+function r6w(el,sc){
+  const cur=A.currentWriter,name=A.members[cur],color=MC[cur%MC.length];
+  const prog=A.members.map((m,i)=>{const sub=A.submissions.find(s=>s.name===m),isAct=i===cur;return`<div style="border:1px solid ${sub?'#1D9E75':isAct?'#378ADD':'#e5e5ea'};border-radius:10px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;background:${sub?'#E1F5EE':isAct?'#E6F1FB':'#f9f9f9'}"><div style="display:flex;align-items:center;gap:8px"><div style="width:27px;height:27px;border-radius:50%;background:${MC[i%MC.length]};color:#fff;font-size:0.71rem;font-weight:600;display:flex;align-items:center;justify-content:center">${m.charAt(0)}</div><div><div style="font-weight:600;font-size:0.82rem">${m}</div><div style="font-size:0.64rem;color:#636366">${sub?TARGETS.find(t=>t.id===sub.target)?.label+"·"+sub.methods.map(m=>m.name).join(", "):isAct?"선택 중...":"대기 중"}</div></div></div><span style="font-size:0.61rem;padding:2px 8px;border-radius:20px;font-weight:600;${sub?'background:#E1F5EE;color:#085041':isAct?'background:#E6F1FB;color:#185FA5':'background:#f2f2f7;color:#8e8e93'}">${sub?"완료 ✓":isAct?"▶ 지금":"대기"}</span></div>`;}).join("");
+  const w=A._work;
+  const tBtns=TARGETS.map(t=>`<button onclick="A._work.targetSel='${t.id}';render()" class="btn" style="font-size:0.71rem;padding:5px 9px;${w.targetSel===t.id?'background:'+color+';color:#fff;border-color:'+color:''}">${t.icon} ${t.label}</button>`).join("");
+  const mBtns=METHODS.map(m=>{const sel=w.methods.find(x=>x.id===m.id);return`<button onclick="togWM('${m.id}')" class="btn" style="font-size:0.69rem;padding:5px 8px;${sel?'background:'+m.color+';color:#fff;border-color:'+m.color:''}">${m.icon} ${m.name}</button>`;}).join("");
+  const ok=w.targetSel&&w.methods.length>=2;
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">6</div><div><div class="stit">모둠 토론</div><div class="sdsc">${A.submissions.length}/${A.memberCount}명 완료</div></div></div><div style="display:grid;gap:7px;margin-bottom:12px">${prog}</div><div class="dv"></div><div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><div style="width:32px;height:32px;border-radius:50%;background:${color};color:#fff;font-size:0.85rem;font-weight:600;display:flex;align-items:center;justify-content:center">${name.charAt(0)}</div><div><div style="font-weight:600;font-size:0.87rem">${name}의 차례예요</div><div style="font-size:0.66rem;color:#636366">설명 대상과 방법을 선택해요</div></div></div><div style="font-size:0.74rem;font-weight:600;margin-bottom:7px">👥 설명 대상</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${tBtns}</div><div style="font-size:0.74rem;font-weight:600;margin-bottom:7px">📖 설명 방법 <span style="font-size:0.64rem;color:#8e8e93;font-weight:400">(2가지 이상)</span></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:${w.methods.length?"8px":"12px"}">${mBtns}</div>${w.methods.length>=2?`<div style="margin-bottom:12px">${w.methods.map(m=>`<span class="tag" style="background:${m.color}">${m.icon} ${m.name}</span>`).join("")}</div>`:""}${ok?`<button class="btn btp bf" style="background:${color}" onclick="submitW()">${name}의 선택 제출하기 →</button>`:`<button class="btn bf" disabled>대상과 방법(2가지 이상)을 선택해요</button>`}</div>`;
+}
+function submitW(){const name=A.members[A.currentWriter],w=A._work,tgt=w.targetSel||A.target;A.submissions.push({name,target:tgt,methods:w.methods,intro:buildIntroText(A.topic,tgt,w.methods),stickers:[]});A._work={methods:[],targetSel:""};A.currentWriter++;if(A.currentWriter>=A.memberCount)A.teamPhase="compare";render();}
+
+function r6c(el,sc){
+  const colN=Math.min(A.submissions.length,2);
+  const mSets=A.submissions.map(s=>s.methods.map(m=>m.name).sort().join(","));
+  let dpQ="";
+  if(!mSets.every(m=>m===mSets[0])){const a=A.submissions[0],b=A.submissions[1]||A.submissions[0];dpQ+=`Q1. ${a.name}은 [${a.methods.map(m=>m.name).join(", ")}]를, ${b.name}은 [${b.methods.map(m=>m.name).join(", ")}]를 선택했습니다. 어떤 조합이 더 효과적인가요?<br>`;}
+  if([...new Set(A.submissions.map(s=>s.target))].length>1)dpQ+=`Q2. 설명 대상이 다르게 선택됐습니다. 왜 그렇게 생각했는지 말해봐요.<br>`;
+  dpQ+=`Q${dpQ?"3":"1"}. 각자의 처음 문장을 펼쳐보고, 어떤 시작이 더 독자의 관심을 끌 것 같나요?`;
+  const dp=`<div style="background:#EEEDFE;border-left:3px solid #7F77DD;border-radius:0 10px 10px 0;padding:10px 13px;margin-bottom:12px;font-size:0.75rem;line-height:1.8;color:#26215C"><strong>💬 토론 포인트</strong><br>${dpQ}</div>`;
+  const cards=A.submissions.map((sub,idx)=>{
+    const color=MC[idx%MC.length],cnt=sub.stickers.length,show=A.showOutlines[idx];
+    const tL=TARGETS.find(t=>t.id===sub.target)?.label||"독자";
+    const sh=sub.stickers.map((st,si)=>`<div style="background:#FAEEDA;border:1px solid #EF9F27;border-radius:9px;padding:4px 8px;font-size:0.68rem;color:#633806;display:flex;align-items:center;gap:4px;margin-bottom:4px"><span style="background:${MC[A.members.indexOf(st.from)%MC.length]};color:#fff;font-size:0.57rem;padding:1px 6px;border-radius:10px;font-weight:600;flex-shrink:0">${st.from.charAt(0)}</span><span style="flex:1">${st.reason}</span><span onclick="rmS(${idx},${si})" style="cursor:pointer;font-size:0.6rem;opacity:.5">✕</span></div>`).join("");
+    return`<div style="border:1.5px solid ${color}33;border-radius:12px;overflow:hidden"><div style="background:${color}12;padding:10px 12px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:0.83rem"><div style="width:23px;height:23px;border-radius:50%;background:${color};color:#fff;font-size:0.66rem;font-weight:600;display:flex;align-items:center;justify-content:center">${sub.name.charAt(0)}</div>${sub.name}의 안</div><div style="padding:9px 12px"><div style="font-size:0.71rem;color:#636366;margin-bottom:5px">대상: <strong style="color:#1a1a2e">${tL}</strong> · ${sub.methods.map(m=>`<span class="tag" style="background:${m.color};font-size:0.59rem;padding:2px 6px">${m.icon}${m.name}</span>`).join("")}</div><span onclick="A.showOutlines[${idx}]=!A.showOutlines[${idx}];render()" style="font-size:0.68rem;color:#378ADD;cursor:pointer">${show?"▲ 처음 구성 닫기":"▼ 처음 구성 펼쳐보기"}</span>${show?`<div style="background:#f9f9f9;border-radius:9px;padding:9px;margin-top:6px;font-size:0.68rem;white-space:pre-wrap;word-break:keep-all;line-height:1.8;max-height:140px;overflow-y:auto;border:1px solid #e5e5ea">${sub.intro}</div>`:""}</div><div style="border-top:1px solid #e5e5ea;padding:9px 12px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:6px"><span style="font-size:0.9rem">👍</span><span style="font-weight:600;font-size:0.77rem">${cnt}개</span><span style="font-size:0.63rem;color:#8e8e93">찬성 이유</span></div>${sh}<div style="display:flex;gap:5px"><input id="si${idx}" placeholder="👍 이유 한 줄 입력 후 Enter" onkeydown="if(event.key==='Enter')addS(${idx})" style="flex:1;font-size:0.73rem;padding:6px 9px"/><button onclick="addS(${idx})" class="btn" style="font-size:0.7rem;padding:6px 9px;white-space:nowrap">추가</button></div></div></div>`;
+  }).join("");
+  const tot=A.submissions.reduce((a,s)=>a+s.stickers.length,0);
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">6</div><div><div class="stit">비교 · 토론하기</div><div class="sdsc">처음 구성을 펼쳐보고 👍 이유를 붙이며 토론해봐요</div></div></div>${dp}<div style="display:grid;grid-template-columns:repeat(${colN},1fr);gap:9px;margin-bottom:12px">${cards}</div><div class="ib" style="border-left-color:#7F77DD"><strong style="color:#26215C">🗣️ 토론 방법</strong> 처음 구성 읽기 → 👍 이유 붙이기 → 토론 포인트로 이야기 → 최선안 결정</div>${tot>=1?`<button class="btn btp bf" style="background:${sc}" onclick="A.teamPhase='decide';render()">토론 완료 — 최선안 결정하기 →</button>`:`<button class="btn bf" disabled>스티커를 1개 이상 붙인 후 진행해요</button>`}</div>`;
+}
+function addS(idx){const inp=document.getElementById(`si${idx}`);if(!inp)return;const r=inp.value.trim();if(!r)return;const used=A.submissions[idx].stickers.map(s=>s.from);const w=A.members.find(m=>!used.includes(m))||A.members[0];A.submissions[idx].stickers.push({from:w,reason:r});inp.value="";render();}
+function rmS(idx,si){A.submissions[idx].stickers.splice(si,1);render();}
+
+function r6d(el,sc){
+  const opts=A.submissions.map((sub,idx)=>{const color=MC[idx%MC.length],chosen=A.winner===idx,cnt=sub.stickers.length,maxC=Math.max(...A.submissions.map(s=>s.stickers.length));const tL=TARGETS.find(t=>t.id===sub.target)?.label||"독자";return`<div onclick="A.winner=${idx};render()" style="border:1.5px solid ${chosen?'#1D9E75':'#e5e5ea'};border-radius:10px;padding:12px 14px;cursor:pointer;background:${chosen?'#E1F5EE':'#f9f9f9'};display:flex;align-items:center;gap:9px;transition:all .2s"><div style="width:21px;height:21px;border-radius:50%;border:1.5px solid ${chosen?'#1D9E75':'#d1d1d6'};display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${chosen?'#1D9E75':'transparent'};color:${chosen?'#fff':'transparent'};font-size:0.72rem">✓</div><div style="width:26px;height:26px;border-radius:50%;background:${color};color:#fff;font-size:0.7rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">${sub.name.charAt(0)}</div><div style="flex:1"><div style="font-weight:600;font-size:0.83rem">${sub.name}의 안</div><div style="font-size:0.68rem;color:#636366;margin-top:1px">${tL} · ${sub.methods.map(m=>m.name).join(", ")} · 👍 ${cnt}개</div></div>${cnt===maxC&&cnt>0?`<span style="background:#FAEEDA;color:#633806;font-size:0.6rem;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap">스티커 최다</span>`:""}</div>`;}).join("");
+  const chosen=A.winner!==null?A.submissions[A.winner]:null;
+  el.innerHTML=`<div class="card ca" style="border-color:${sc}"><div class="sh"><div class="sn" style="background:${sc}">6</div><div><div class="stit">최선안 결정하기</div><div class="sdsc">토론 결과를 바탕으로 모둠 최선안을 선택해요</div></div></div><div style="font-size:0.75rem;font-weight:600;margin-bottom:8px">📋 토론 결과 요약</div>${A.submissions.map((sub,idx)=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5ea;font-size:0.74rem"><div style="width:23px;height:23px;border-radius:50%;background:${MC[idx%MC.length]};color:#fff;font-size:0.63rem;font-weight:600;display:flex;align-items:center;justify-content:center">${sub.name.charAt(0)}</div><span style="font-weight:600;min-width:40px">${sub.name}</span><span style="color:#636366;font-size:0.7rem">${TARGETS.find(t=>t.id===sub.target)?.label||"?"} · ${sub.methods.map(m=>m.icon+m.name).join(" ")}</span><span style="margin-left:auto;font-weight:600">👍 ${sub.stickers.length}</span></div>`).join("")}<div style="font-size:0.75rem;font-weight:600;margin:13px 0 8px">✅ 모둠 최선안 선택</div><div style="display:grid;gap:7px;margin-bottom:4px">${opts}</div>${chosen?`<div class="ib" style="border-left-color:#1D9E75"><strong style="color:#085041">🎉 "${chosen.name}의 안"이 모둠 최선안으로 선택됐어요!</strong><br>대상: ${TARGETS.find(t=>t.id===chosen.target)?.label||"?"} · 설명 방법: ${chosen.methods.map(m=>m.name).join(", ")}</div><button class="btn btp bf" style="background:#1D9E75" onclick="showFinal()">📄 최선안 처음 구성 보기</button>`:`<div class="ib" style="border-left-color:#378ADD">위에서 모둠 최선안을 클릭해서 선택해요</div>`}<button class="btn bf" style="margin-top:7px;color:#636366" onclick="A.teamPhase='compare';render()">← 토론으로 돌아가기</button></div>`;
+}
+function showFinal(){
+  if(A.winner===null)return;
+  const sub=A.submissions[A.winner];const el=document.getElementById("main");
+  const div=document.createElement("div");div.className="card";div.style.border="1.5px solid #1D9E75";div.style.marginTop="9px";
+  const tL=TARGETS.find(t=>t.id===sub.target)?.label||"독자";
+  const lines=sub.intro.split("\n").map(line=>{let c="#e8e8f8";if(/^1\. /.test(line)||/^══/.test(line)||/^주제:|^설명 대상:|^설명 방법:/.test(line))c="#EF9F27";else if(/^①|^②|^③/.test(line))c="#5DCAA5";else if(/^   /.test(line))c="#85B7EB";return`<span class="oline" style="color:${c}">${line.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`;}).join("");
+  div.innerHTML=`<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><span style="font-size:1.15rem">📄</span><div><div style="font-weight:600;font-size:0.89rem">모둠 최선안 — 처음(서론) 구성</div><div style="font-size:0.67rem;color:#636366">${sub.name}의 안 · ${tL} · ${sub.methods.map(m=>m.name).join(", ")}</div></div></div><div class="obox"><button onclick="navigator.clipboard.writeText(this.parentElement.querySelector('#fol').innerText).then(()=>{this.textContent='✅ 복사됨';setTimeout(()=>{this.textContent='📋 복사'},2000)})" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#ccc;border-radius:7px;padding:3px 9px;font-size:0.63rem;cursor:pointer;font-family:inherit">📋 복사</button><div id="fol">${lines}</div></div><div class="ib" style="border-left-color:#1D9E75;margin-top:10px">이 처음 구성을 바탕으로 가운데(본론)와 끝(결론)을 채우면 설명문이 완성돼요! 👏</div><button onclick="window.print()" class="btn btp" style="background:#378ADD;margin-top:9px">🖨️ 인쇄하기</button>`;
+  el.appendChild(div);div.scrollIntoView({behavior:"smooth"});
+}
+
+renderBar();render();
+</script>
+</body>
+</html>
